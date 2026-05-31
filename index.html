@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PinBoard – Discover Inspiration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#e60023;--red-dark:#ad081b;--red-glow:rgba(230,0,35,.16);--bg:#f5f0f0;--white:#fff;--dark:#111;--gray:#767676;--mid:#aaa;--lt:#efefef;--r:16px;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;overflow-x:hidden;}
+
+/* LOGIN */
+#login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,#fff5f5 0%,#ffe0e0 50%,#ffd0d0 100%);position:relative;overflow:hidden;}
+.dot{position:absolute;border-radius:50%;background:rgba(230,0,35,.07);pointer-events:none;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:.6}100%{transform:translateY(-110vh) scale(.4);opacity:0}}
+
+.login-card{background:var(--white);border-radius:28px;padding:50px 44px 42px;width:100%;max-width:420px;
+  position:relative;z-index:2;box-shadow:0 24px 80px rgba(230,0,35,.13),0 4px 24px rgba(0,0,0,.07);
+  animation:slideUp .65s cubic-bezier(.22,1,.36,1) both;}
+@keyframes slideUp{from{opacity:0;transform:translateY(50px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo img{width:96px;height:96px;border-radius:50%;object-fit:cover;
+  border:4px solid var(--red);box-shadow:0 8px 32px rgba(230,0,35,.3);display:block;margin:0 auto 14px;}
+.login-logo h1{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:900;color:var(--red);letter-spacing:-.5px;}
+.login-logo p{color:var(--gray);font-size:.88rem;margin-top:5px;}
+
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--dark);margin-bottom:8px;}
+.field input{width:100%;padding:14px 18px;border:2px solid var(--lt);border-radius:13px;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--dark);background:#fafafa;outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;}
+.field input:focus{border-color:var(--red);box-shadow:0 0 0 4px var(--red-glow);background:var(--white);}
+
+.login-btn{width:100%;padding:15px;background:var(--red);color:white;border:none;border-radius:13px;
+  font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;margin-top:8px;
+  box-shadow:0 4px 20px rgba(230,0,35,.32);transition:background .2s,transform .15s,box-shadow .2s;}
+.login-btn:hover{background:var(--red-dark);transform:translateY(-2px);box-shadow:0 8px 32px rgba(230,0,35,.38);}
+.login-btn:active{transform:translateY(0);}
+
+.login-err{color:var(--red);font-size:.84rem;font-weight:500;text-align:center;margin-top:13px;display:none;animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+/* APP */
+#app{display:none;min-height:100vh;}
+
+.navbar{background:var(--white);position:sticky;top:0;z-index:200;padding:10px 18px;
+  display:flex;align-items:center;gap:14px;box-shadow:0 2px 16px rgba(0,0,0,.08);}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0;}
+.brand-icon{width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;
+  justify-content:center;color:white;font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;
+  box-shadow:0 3px 12px rgba(230,0,35,.35);flex-shrink:0;}
+.brand-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--red);letter-spacing:-.4px;}
+@media(max-width:480px){.brand-name{display:none;}}
+
+.search-bar{flex:1;position:relative;max-width:640px;margin:0 auto;}
+.search-bar input{width:100%;padding:13px 52px 13px 22px;border-radius:30px;border:none;
+  background:var(--lt);font-family:'DM Sans',sans-serif;font-size:.93rem;color:var(--dark);outline:none;
+  transition:background .2s,box-shadow .2s;}
+.search-bar input:focus{background:white;box-shadow:0 0 0 3px var(--red-glow);}
+.search-bar input::placeholder{color:var(--mid);}
+.search-bar button{position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:50%;border:none;background:var(--red);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s,transform .15s;box-shadow:0 2px 10px rgba(230,0,35,.3);}
+.search-bar button:hover{background:var(--red-dark);transform:translateY(-50%) scale(1.1);}
+.search-bar button svg{width:16px;height:16px;fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;}
+.nav-dp{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2.5px solid var(--red);
+  flex-shrink:0;cursor:pointer;box-shadow:0 2px 10px rgba(230,0,35,.2);}
+
+.gallery-wrap{padding:24px 14px 56px;max-width:1440px;margin:0 auto;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--dark);
+  text-align:center;margin-bottom:22px;}
+.section-title em{font-style:normal;color:var(--red);}
+
+.welcome{text-align:center;padding:72px 24px;}
+.welcome .w-icon{font-size:4.5rem;display:block;margin-bottom:18px;animation:pulse 2s infinite ease-in-out;}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.welcome h2{font-family:'Playfair Display',serif;font-size:2rem;color:var(--dark);margin-bottom:10px;}
+.welcome p{color:var(--gray);font-size:.98rem;max-width:360px;margin:0 auto;line-height:1.6;}
+
+/* MASONRY */
+.pin-grid{columns:5 210px;column-gap:13px;}
+@media(max-width:1100px){.pin-grid{columns:4 200px;}}
+@media(max-width:800px){.pin-grid{columns:3 160px;}}
+@media(max-width:520px){.pin-grid{columns:2 140px;}}
+
+.pin-card{break-inside:avoid;margin-bottom:13px;border-radius:var(--r);overflow:hidden;
+  background:var(--white);box-shadow:0 3px 18px rgba(0,0,0,.09);position:relative;cursor:zoom-in;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;animation:cardIn .4s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.pin-card:hover{transform:translateY(-5px) scale(1.016);box-shadow:0 18px 52px rgba(0,0,0,.16);}
+.pin-card:hover .pin-hover{opacity:1;}
+
+.pin-img{width:100%;display:block;object-fit:cover;background:var(--lt);min-height:90px;}
+
+.pin-hover{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 100%);
+  opacity:0;transition:opacity .22s;
+  display:flex;flex-direction:column;justify-content:flex-end;padding:12px;}
+.pin-hover-top{position:absolute;top:10px;right:10px;}
+
+.dl-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.22);text-decoration:none;
+  transition:background .15s,transform .15s;}
+.dl-btn:hover{background:var(--red);transform:scale(1.12);}
+.dl-btn:hover svg{stroke:white;}
+.dl-btn svg{width:17px;height:17px;fill:none;stroke:var(--dark);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s;}
+
+.pin-hover-title{color:white;font-size:.78rem;font-weight:500;
+  text-shadow:0 1px 4px rgba(0,0,0,.5);line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pin-num{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:white;font-size:.65rem;
+  font-weight:600;border-radius:8px;padding:2px 7px;backdrop-filter:blur(4px);z-index:2;}
+
+/* LOADER */
+.loader{display:none;justify-content:center;align-items:center;gap:9px;padding:48px 0;}
+.loader span{width:11px;height:11px;border-radius:50%;background:var(--red);animation:dotB 1.1s infinite ease-in-out;}
+.loader span:nth-child(2){animation-delay:.18s;}
+.loader span:nth-child(3){animation-delay:.36s;}
+@keyframes dotB{0%,80%,100%{transform:scale(.55);opacity:.4}40%{transform:scale(1.1);opacity:1}}
+
+.err-msg{text-align:center;color:var(--gray);padding:50px 20px;font-size:.98rem;}
+.err-msg strong{color:var(--dark);}
+
+/* LIGHTBOX */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:none;
+  align-items:center;justify-content:center;padding:16px;animation:lbFade .2s ease;}
+@keyframes lbFade{from{opacity:0}to{opacity:1}}
+.lb-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:90vw;}
+#lb-img{max-width:88vw;max-height:76vh;border-radius:14px;object-fit:contain;
+  box-shadow:0 16px 60px rgba(0,0,0,.6);display:block;}
+#lb-title{color:rgba(255,255,255,.65);font-size:.8rem;text-align:center;
+  max-width:500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#lb-dl{padding:10px 30px;background:var(--red);color:white;border-radius:10px;text-decoration:none;
+  font-size:.88rem;font-weight:600;letter-spacing:.3px;box-shadow:0 3px 14px rgba(230,0,35,.4);
+  transition:background .2s;}
+#lb-dl:hover{background:var(--red-dark);}
+.lb-close{position:absolute;top:-16px;right:-16px;width:36px;height:36px;border-radius:50%;
+  background:white;border:none;cursor:pointer;font-size:1rem;box-shadow:0 3px 14px rgba(0,0,0,.3);
+  transition:background .15s,color .15s;display:flex;align-items:center;justify-content:center;}
+.lb-close:hover{background:var(--red);color:white;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--dark);color:white;padding:11px 22px;border-radius:30px;
+  font-size:.84rem;font-weight:500;opacity:0;pointer-events:none;white-space:nowrap;
+  transition:opacity .3s,transform .3s;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-page">
+  <div id="dots-bg"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="https://i.ibb.co/67qCFttk/09bd52b0c1b2b7c1745beb7b814150d4-2.jpg" alt="PinBoard"
+           onerror="this.style.background='#e60023'">
+      <h1>Muzamil Khan</h1>
+      <p>Fuck Rooted System Only TeamRedXhacker!</p>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input id="inp-u" type="text" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="inp-p" type="password" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Log In</button>
+    <div class="login-err" id="login-err">&#10060; Wrong credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="navbar">
+    <a class="brand" href="#">
+      <div class="brand-icon">M</div>
+      <span class="brand-name">PinBoard</span>
+    </a>
+    <div class="search-bar">
+      <input id="q" type="text" placeholder="Search images, art, design, food, travel&#8230;"
+             onkeydown="if(event.key==='Enter') doSearch()">
+      <button onclick="doSearch()" title="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+      </button>
+    </div>
+    <img class="nav-dp" src="https://i.ibb.co/67qCFttk/09bd52b0c1b2b7c1745beb7b814150d4-2.jpg"
+         alt="dp" onerror="this.style.opacity='.3'">
+  </nav>
+
+  <div class="gallery-wrap">
+    <div id="heading"></div>
+    <div id="gallery">
+      <div class="welcome">
+        <span class="w-icon">&#127912;</span>
+        <h2>What You Want Search Today?</h2>
+        <p>Search for photos, art, design, food, travel and more  search!</p>
+      </div>
+    </div>
+    <div class="loader" id="loader"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLb(event)">
+  <div class="lb-box">
+    <button class="lb-close" onclick="closeLb(null,1)">&#10005;</button>
+    <img id="lb-img" src="" alt="">
+    <div id="lb-title"></div>
+    <a id="lb-dl" href="#" target="_blank" download>&#11015; Download Image</a>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// Floating dots
+(function(){
+  const bg=document.getElementById('dots-bg');
+  for(let i=0;i<20;i++){
+    const d=document.createElement('div');d.className='dot';
+    const s=Math.random()*26+8;
+    d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;bottom:'+(-Math.random()*20)+'%;animation-duration:'+(Math.random()*14+8)+'s;animation-delay:'+(Math.random()*12)+'s';
+    bg.appendChild(d);
+  }
+})();
+
+// Login
+['inp-u','inp-p'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+});
+function doLogin(){
+  var u=document.getElementById('inp-u').value.trim();
+  var p=document.getElementById('inp-p').value.trim();
+  var err=document.getElementById('login-err');
+  if(u==='muzamil2008'&&p==='muzamil2008'){
+    err.style.display='none';
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('app').style.display='block';
+  } else {
+    err.style.display='block';
+    err.style.animation='none';
+    requestAnimationFrame(function(){err.style.animation='shake .4s ease';});
+  }
+}
+
+// Search
+async function doSearch(){
+  var q=document.getElementById('q').value.trim();
+  if(!q) return;
+  var gallery=document.getElementById('gallery');
+  var loader=document.getElementById('loader');
+  var heading=document.getElementById('heading');
+  gallery.innerHTML='';heading.innerHTML='';
+  loader.style.display='flex';
+  try{
+    var res=await fetch('https://allstars-apis.vercel.app/pinterest?search='+encodeURIComponent(q));
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    var json=await res.json();
+    loader.style.display='none';
+
+    // API returns: { count: 60, data: ["url1","url2",...] }
+    var urls=[];
+    if(Array.isArray(json)) urls=json;
+    else if(Array.isArray(json.data)) urls=json.data;
+    else if(Array.isArray(json.images)) urls=json.images;
+    else if(Array.isArray(json.results)) urls=json.results;
+    else{
+      Object.keys(json).forEach(function(k){
+        if(!urls.length&&Array.isArray(json[k])&&json[k].length) urls=json[k];
+      });
+    }
+    // Keep only valid string URLs
+    urls=urls.filter(function(u){return typeof u==='string'&&u.indexOf('http')===0;});
+
+    if(!urls.length){
+      gallery.innerHTML='<div class="err-msg">&#128533; No results for <strong>"'+esc(q)+'"</strong>. Try another keyword!</div>';
+      return;
+    }
+
+    heading.innerHTML='<p class="section-title">Results for <em>"'+esc(q)+'"</em>&nbsp;<small style="font-size:.9rem;font-family:DM Sans;font-weight:400;color:#767676">('+urls.length+' images)</small></p>';
+
+    var grid=document.createElement('div');
+    grid.className='pin-grid';
+
+    urls.forEach(function(imgUrl,i){
+      var raw=imgUrl.split('/').pop().split('?')[0].replace(/[-_]/g,' ').replace(/\.\w+$/,'').trim();
+      var title=raw.length>4?raw:q+' image '+(i+1);
+
+      var card=document.createElement('div');
+      card.className='pin-card';
+      card.style.animationDelay=(i*0.025)+'s';
+      card.innerHTML=
+        '<span class="pin-num">'+(i+1)+'</span>'+
+        '<img class="pin-img" src="'+esc(imgUrl)+'" alt="'+esc(title)+'" loading="lazy" onerror="this.closest(\'.pin-card\').remove()">'+
+        '<div class="pin-hover">'+
+          '<div class="pin-hover-top">'+
+            '<a class="dl-btn" href="'+esc(imgUrl)+'" download="'+esc(title)+'" target="_blank" title="Download" onclick="event.stopPropagation();showToast(\'Downloading\u2026\')">'+
+              '<svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 13l5 5 5-5"/><path d="M3 20h18"/></svg>'+
+            '</a>'+
+          '</div>'+
+          '<div class="pin-hover-title">'+esc(title)+'</div>'+
+        '</div>';
+
+      card.addEventListener('click',function(){openLb(imgUrl,title);});
+      grid.appendChild(card);
+    });
+    gallery.appendChild(grid);
+  } catch(e){
+    loader.style.display='none';
+    gallery.innerHTML='<div class="err-msg">&#9888;&#65039; Could not load. Check connection and try again.<br><small style="color:#aaa;font-size:.75rem">'+esc(e.message)+'</small></div>';
+    console.error(e);
+  }
+}
+
+// Lightbox
+function openLb(src,title){
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-dl').href=src;
+  document.getElementById('lb-dl').download=title;
+  document.getElementById('lb-title').textContent=title;
+  var lb=document.getElementById('lightbox');
+  lb.style.display='flex';
+  document.body.style.overflow='hidden';
+}
+function closeLb(e,force){
+  if(force||!e||e.target===document.getElementById('lightbox')){
+    document.getElementById('lightbox').style.display='none';
+    document.getElementById('lb-img').src='';
+    document.body.style.overflow='';
+  }
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLb(null,1);});
+
+// Toast
+var toastT;
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2200);
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
